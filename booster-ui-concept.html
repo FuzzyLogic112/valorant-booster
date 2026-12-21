@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VALORANT BOOSTER · UI CONCEPT</title>
+<style>
+  :root{
+    --bg:#070B10;
+    --panel:#0F151D;
+    --panel-2:#131B25;
+    --line:rgba(150,170,190,.14);
+    --cream:#ECE8E1;
+    --muted:#8B98A9;
+    --red:#FF4655;
+    --red-deep:#D92E3E;
+    --red-soft:rgba(255,70,85,.12);
+    --ok:#5EE6A8;
+    --warn:#FFB454;
+    --display:"Bahnschrift","DIN Alternate","Arial Narrow","Microsoft YaHei UI",sans-serif;
+    --mono:"Consolas","Cascadia Mono","SFMono-Regular",monospace;
+    --cut:polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    --cut-sm:polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--cream);
+    font-family:var(--display);
+    display:grid;
+    place-items:center;
+    min-height:100vh;
+    padding:20px;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- 环境背景 ---------- */
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+    radial-gradient(900px 520px at 12% -5%, rgba(255,70,85,.16), transparent 62%),
+    radial-gradient(900px 640px at 105% 105%, rgba(32,92,140,.20), transparent 60%),
+    linear-gradient(180deg,#070B10 0%,#080D13 100%);
+  }
+  .bg::after{
+    content:"";position:absolute;inset:-2px;
+    background-image:
+      linear-gradient(rgba(255,255,255,.032) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.032) 1px, transparent 1px);
+    background-size:52px 52px;
+    -webkit-mask:radial-gradient(ellipse at 50% 42%, #000 12%, transparent 72%);
+            mask:radial-gradient(ellipse at 50% 42%, #000 12%, transparent 72%);
+  }
+  .scanlines{position:fixed;inset:0;z-index:30;pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px);
+  }
+  .scanlines::after{
+    content:"";position:absolute;left:0;right:0;height:140px;
+    background:linear-gradient(180deg,transparent,rgba(255,70,85,.045),transparent);
+    animation:scan 8s linear infinite;
+  }
+  @keyframes scan{0%{top:-25%}100%{top:120%}}
+
+  /* ---------- 主窗口 ---------- */
+  .app{
+    position:relative;z-index:1;
+    width:min(1280px,100%);
+    height:min(840px,calc(100vh - 40px));
+    min-height:640px;
+    display:flex;flex-direction:column;
+    background:linear-gradient(180deg, rgba(12,18,25,.88), rgba(8,12,17,.94));
+    border:1px solid rgba(150,170,190,.16);
+    box-shadow:0 50px 140px rgba(0,0,0,.65), 0 0 80px rgba(255,70,85,.05);
+    clip-path:polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px));
+  }
+  .app::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:2px;z-index:2;
+    background:linear-gradient(90deg, var(--red) 0%, rgba(255,70,85,.6) 26%, transparent 62%);
+    box-shadow:0 0 18px rgba(255,70,85,.45);
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    height:60px;flex:0 0 60px;
+    display:flex;align-items:center;gap:30px;
+    padding:0 22px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(19,27,37,.92), rgba(11,16,23,.68));
+  }
+  .brand{display:flex;align-items:center;gap:13px;min-width:250px}
+  .brand-mark{position:relative;width:36px;height:36px;flex:0 0 36px}
+  .brand-mark i{position:absolute;top:3px;width:8px;height:30px;background:var(--red);
+    transform:skewX(-20deg);box-shadow:0 0 14px rgba(255,70,85,.45)}
+  .brand-mark i:nth-child(1){left:2px;top:10px;height:22px;opacity:.55}
+  .brand-mark i:nth-child(2){left:11px}
+  .brand-mark i:nth-child(3){left:20px;top:10px;height:22px;opacity:.55}
+  .brand-text b{
+    display:block;font-size:17px;font-weight:600;letter-spacing:.20em;line-height:1.1;
+  }
+  .brand-text b em{font-style:normal;color:var(--red)}
+  .brand-text span{
+    display:block;margin-top:4px;font-family:var(--mono);font-size:9px;
+    letter-spacing:.28em;color:var(--muted);text-transform:uppercase;
+  }
+
+  .nav{display:flex;gap:4px;height:100%}
+  .nav a{
+    position:relative;display:flex;align-items:center;padding:0 16px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+    color:var(--muted);text-decoration:none;text-transform:uppercase;
+    transition:color .2s;
+  }
+  .nav a:hover{color:var(--cream)}
+  .nav a.active{color:var(--cream)}
+  .nav a.active::after{
+    content:"";position:absolute;left:14px;right:14px;bottom:0;height:2px;
+    background:var(--red);box-shadow:0 0 12px rgba(255,70,85,.6);
+  }
+  .nav a.active::before{
+    content:"";position:absolute;left:14px;right:14px;bottom:0;height:24px;
+    background:linear-gradient(180deg,transparent,rgba(255,70,85,.10));
+  }
+
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .status-pill{
+    display:flex;align-items:center;gap:9px;padding:8px 14px;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+    border:1px solid rgba(94,230,168,.32);background:rgba(94,230,168,.07);color:#A9F0CF;
+    clip-path:var(--cut-sm);
+    transition:all .3s;
+  }
+  .status-pill .dot{
+    width:7px;height:7px;border-radius:50%;background:var(--ok);
+    box-shadow:0 0 12px var(--ok);animation:pulse 2s infinite;
+  }
+  .status-pill[data-tone="red"]{border-color:rgba(255,70,85,.45);background:rgba(255,70,85,.09);color:#FFB9BF}
+  .status-pill[data-tone="red"] .dot{background:var(--red);box-shadow:0 0 12px var(--red)}
+  .status-pill[data-tone="amber"]{border-color:rgba(255,180,84,.4);background:rgba(255,180,84,.08);color:#FFD9A8}
+  .status-pill[data-tone="amber"] .dot{background:var(--warn);box-shadow:0 0 12px var(--warn)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  .icon-btn{
+    width:34px;height:34px;display:grid;place-items:center;cursor:pointer;
+    border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--muted);
+    transition:all .2s;
+  }
+  .icon-btn:hover{color:var(--cream);border-color:rgba(255,255,255,.3)}
+
+  /* ---------- 告警条 ---------- */
+  .alert-bar{
+    flex:0 0 36px;display:flex;align-items:center;gap:10px;
+    padding:0 22px;font-size:12px;letter-spacing:.03em;color:#FFD9A8;
+    background:linear-gradient(90deg, rgba(255,180,84,.13), rgba(255,180,84,.035) 55%, transparent 88%);
+    border-bottom:1px solid rgba(255,180,84,.18);
+    transition:all .3s;overflow:hidden;
+  }
+  .alert-bar.hide{flex-basis:0;height:0;padding-top:0;padding-bottom:0;border-bottom-color:transparent;opacity:0}
+  .alert-bar .warn-ico{
+    width:16px;height:16px;flex:0 0 16px;display:grid;place-items:center;
+    font-size:10px;font-weight:700;color:#0B0F14;background:var(--warn);
+    clip-path:polygon(50% 0,100% 100%,0 100%);
+  }
+  .alert-bar b{color:#FFE9C7;font-weight:600}
+  .alert-bar .alert-x{
+    margin-left:auto;cursor:pointer;color:rgba(255,217,168,.55);font-family:var(--mono);
+    font-size:10px;letter-spacing:.14em;padding:4px 8px;border:1px solid rgba(255,180,84,.2);
+    transition:all .2s;background:transparent;
+  }
+  .alert-bar .alert-x:hover{color:#FFD9A8;border-color:rgba(255,180,84,.5)}
+
+  /* ---------- 主体 ---------- */
+  .main{
+    flex:1;display:grid;grid-template-columns:372px 1fr;gap:16px;
+    padding:16px 18px;min-height:0;
+  }
+
+  .panel{
+    position:relative;
+    background:linear-gradient(160deg, rgba(20,29,40,.9), rgba(12,18,25,.92));
+    clip-path:var(--cut);
+  }
+  .panel::before{
+    content:"";position:absolute;inset:0;padding:1px;pointer-events:none;
+    background:linear-gradient(160deg, rgba(255,255,255,.17), rgba(255,255,255,.02) 38%, rgba(255,70,85,.22));
+    clip-path:var(--cut);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+  }
+  .panel::after{
+    content:"";position:absolute;left:0;top:0;width:26px;height:2px;
+    background:var(--red);box-shadow:0 0 10px rgba(255,70,85,.5);
+    transform:rotate(-45deg) translate(-9px,-6px);transform-origin:left top;
+    opacity:.85;
+  }
+
+  .kicker{
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;
+    color:var(--red);text-transform:uppercase;
+  }
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .panel-head h2{font-size:18px;font-weight:600;letter-spacing:.08em;margin-top:5px}
+  .head-meta{
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--muted);
+    text-align:right;line-height:1.6;
+  }
+
+  /* ---------- 左侧状态面板 ---------- */
+  .status-panel{padding:16px 18px 14px;display:flex;flex-direction:column;gap:11px;min-height:0}
+  .status-panel > .panel-head,
+  .status-panel > .status-line,
+  .status-panel > .cta{flex:0 0 auto}
+  .radar-wrap{display:grid;place-items:center;padding:0;flex:1 1 auto;min-height:0}
+  .radar{position:relative;width:min(206px,100%);height:min(206px,100%);max-width:100%;max-height:100%;aspect-ratio:1}
+  .radar .ring{position:absolute;border-radius:50%}
+  .radar .r1{inset:0;border:1px solid rgba(255,70,85,.30);box-shadow:0 0 34px rgba(255,70,85,.10), inset 0 0 40px rgba(255,70,85,.06)}
+  .radar .r2{inset:20px;border:1px dashed rgba(160,180,200,.16)}
+  .radar .r3{inset:44px;border:1px solid rgba(160,180,200,.10)}
+  .ticks{
+    position:absolute;inset:-5px;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg, rgba(255,70,85,.55) 0deg .55deg, transparent .55deg 6deg);
+    -webkit-mask:radial-gradient(circle, transparent 0 calc(50% - 11px), #000 calc(50% - 10px) calc(50% - 2px), transparent calc(50% - 1px));
+            mask:radial-gradient(circle, transparent 0 calc(50% - 11px), #000 calc(50% - 10px) calc(50% - 2px), transparent calc(50% - 1px));
+    opacity:.75;
+  }
+  .sweep{
+    position:absolute;inset:2px;border-radius:50%;aspect-ratio:1;
+    background:conic-gradient(from 0deg, rgba(255,70,85,0) 0deg, rgba(255,70,85,.42) 52deg, rgba(255,70,85,0) 60deg);
+    -webkit-mask:radial-gradient(circle, transparent 0 34%, #000 35% 50%, transparent 51%);
+            mask:radial-gradient(circle, transparent 0 34%, #000 35% 50%, transparent 51%);
+    animation:spin 4.2s linear infinite;
+  }
+  .radar[data-state="waiting"] .sweep{background:conic-gradient(from 0deg, rgba(255,180,84,0) 0deg, rgba(255,180,84,.4) 52deg, rgba(255,180,84,0) 60deg)}
+  .radar[data-state="ingame"] .sweep{animation-duration:1.5s}
+  .radar[data-state="ingame"] .r1{border-color:rgba(255,70,85,.55);box-shadow:0 0 50px rgba(255,70,85,.22), inset 0 0 46px rgba(255,70,85,.10)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .crosshair::before,.crosshair::after{content:"";position:absolute;background:rgba(160,180,200,.14)}
+  .crosshair::before{left:50%;top:6px;bottom:6px;width:1px}
+  .crosshair::after{top:50%;left:6px;right:6px;height:1px}
+  .radar .glow{
+    position:absolute;inset:30%;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,70,85,.18), transparent 68%);
+    filter:blur(6px);pointer-events:none;
+  }
+  .core{
+    position:absolute;inset:52px;border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 28%, #1A2432, #0A1017 72%);
+    border:1px solid rgba(255,70,85,.28);
+    box-shadow:0 0 34px rgba(0,0,0,.6), inset 0 0 34px rgba(255,70,85,.06);
+  }
+  .radar[data-state="waiting"] .core{border-color:rgba(255,180,84,.35)}
+  .core .label{
+    font-family:var(--mono);font-size:9px;letter-spacing:.26em;color:var(--muted);
+    text-transform:uppercase;
+  }
+  .core .value{
+    display:flex;align-items:baseline;gap:4px;line-height:1;
+    margin:6px 0 5px;
+  }
+  .core .value b{
+    font-size:46px;font-weight:700;letter-spacing:-.01em;
+    font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#fff 20%, #FFC7CC 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 26px rgba(255,70,85,.25);
+  }
+  .core .value small{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted)}
+  .core .sub{
+    font-size:10px;letter-spacing:.10em;color:var(--ok);
+    display:flex;align-items:center;gap:6px;
+  }
+  .core .sub::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .radar[data-state="waiting"] .core .sub{color:var(--warn)}
+  .radar[data-state="waiting"] .core .sub::before{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+
+  .status-line{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 12px;border:1px solid var(--line);
+    background:linear-gradient(90deg, rgba(255,70,85,.06), transparent 70%);
+    font-size:12.5px;
+  }
+  .status-line .bar-accent{width:2px;height:16px;background:var(--red);box-shadow:0 0 8px rgba(255,70,85,.6)}
+  .status-line b{font-weight:600;letter-spacing:.04em}
+  .status-line span{color:var(--muted);font-size:11.5px}
+  .status-line .spacer{margin-left:auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:rgba(139,152,169,.7)}
+
+  /* ---------- CTA ---------- */
+  .cta{
+    position:relative;height:60px;flex:0 0 60px;width:100%;cursor:pointer;border:none;
+    background:linear-gradient(115deg, #FF5462 0%, var(--red) 45%, var(--red-deep) 100%);
+    color:#fff;display:flex;align-items:center;justify-content:space-between;
+    padding:0 20px 0 22px;overflow:hidden;
+    clip-path:polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+    box-shadow:0 10px 34px rgba(255,70,85,.26), inset 0 1px 0 rgba(255,255,255,.28);
+    transition:transform .16s, box-shadow .2s, filter .2s;
+  }
+  .cta::before{
+    content:"";position:absolute;top:0;bottom:0;left:-40%;width:36%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent);
+    transform:skewX(-22deg);transition:left .55s ease;
+  }
+  .cta:hover::before{left:120%}
+  .cta:hover{box-shadow:0 14px 46px rgba(255,70,85,.42), inset 0 1px 0 rgba(255,255,255,.35);filter:brightness(1.06)}
+  .cta:active{transform:translateY(1px)}
+  .cta[data-mode="idle"]{background:linear-gradient(115deg, #1B2634, #131C27);color:var(--cream);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.12), 0 10px 30px rgba(0,0,0,.35)}
+  .cta[data-mode="idle"]:hover{box-shadow:inset 0 0 0 1px rgba(255,70,85,.5), 0 10px 34px rgba(0,0,0,.4)}
+  .cta[data-mode="waiting"]{background:linear-gradient(115deg, #2A2014, #1A150E);color:#FFD9A8;
+    box-shadow:inset 0 0 0 1px rgba(255,180,84,.42)}
+  .cta[data-busy="1"]{cursor:not-allowed;filter:saturate(.7) brightness(.9)}
+  .cta-inner{display:flex;flex-direction:column;gap:4px;align-items:flex-start;z-index:1}
+  .cta-title{font-size:19px;font-weight:600;letter-spacing:.24em;line-height:1}
+  .cta-en{font-family:var(--mono);font-size:8.5px;letter-spacing:.26em;opacity:.72;text-transform:uppercase}
+  .cta-chevrons{display:flex;gap:5px;z-index:1}
+  .cta-chevrons i{
+    width:9px;height:9px;border-top:2px solid currentColor;border-right:2px solid currentColor;
+    transform:rotate(45deg);opacity:.9;
+  }
+  .cta-chevrons i:nth-child(2){opacity:.55;margin-left:-3px}
+  .cta-chevrons i:nth-child(3){opacity:.25;margin-left:-3px}
+
+  /* ---------- 会话信息 ---------- */
+  .meta{display:flex;flex-direction:column;margin-top:auto;flex:0 0 auto}
+  .meta-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:5px 2px;border-bottom:1px dashed rgba(150,170,190,.12);
+    font-size:11.5px;
+  }
+  .meta-row:last-child{border-bottom:none}
+  .meta-row span{color:var(--muted);letter-spacing:.06em}
+  .meta-row b{font-family:var(--mono);font-size:10.5px;font-weight:400;letter-spacing:.10em;color:#C9D4E0}
+  .meta-row b.ok{color:var(--ok)}
+  .meta-row b.warn{color:var(--warn)}
+  .meta-row b.red{color:#FF9AA3}
+
+  /* ---------- 右侧 ---------- */
+  .right{display:flex;flex-direction:column;gap:14px;min-height:0}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;flex:0 0 auto}
+  .stat{
+    position:relative;padding:10px 14px 9px;overflow:hidden;
+    background:linear-gradient(160deg, rgba(21,30,41,.92), rgba(12,18,25,.92));
+    clip-path:var(--cut-sm);
+  }
+  .stat::before{
+    content:"";position:absolute;inset:0;padding:1px;pointer-events:none;
+    background:linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.02) 45%, rgba(255,70,85,.16));
+    clip-path:var(--cut-sm);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+  }
+  .stat .label{
+    font-family:var(--mono);font-size:8.5px;letter-spacing:.20em;color:var(--muted);
+    text-transform:uppercase;display:flex;justify-content:space-between;gap:6px;
+  }
+  .stat .label i{font-style:normal;color:rgba(255,70,85,.75)}
+  .stat .val{display:flex;align-items:baseline;gap:4px;margin-top:7px;line-height:1}
+  .stat .val b{
+    font-size:27px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;
+    color:var(--cream);
+  }
+  .stat .val small{font-family:var(--mono);font-size:9.5px;letter-spacing:.10em;color:var(--muted)}
+  .stat .delta{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:var(--ok);margin-top:5px}
+  .stat .delta.dim{color:var(--muted)}
+  .stat.hot .val b{color:#FF8E97}
+
+  /* ---------- 队列 ---------- */
+  .queue{flex:1;padding:14px 16px 12px;display:flex;flex-direction:column;min-height:0}
+  .queue-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+  .queue-head .kicker{margin-bottom:0}
+  .queue-head .count{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--muted)}
+  .tasks{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+  .task{padding:4px 0 5px;border-bottom:1px solid rgba(150,170,190,.07)}
+  .task:last-child{border-bottom:none}
+  .task-top{display:flex;align-items:center;gap:11px}
+  .task .num{
+    font-family:var(--mono);font-size:9px;letter-spacing:.10em;color:rgba(139,152,169,.55);
+    width:18px;flex:0 0 18px;
+  }
+  .task-name{display:flex;align-items:baseline;gap:9px;min-width:0}
+  .task-name b{font-size:12.5px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
+  .task-name small{
+    font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:rgba(139,152,169,.6);
+    text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .task-state{
+    margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.16em;
+    color:rgba(139,152,169,.65);text-transform:uppercase;white-space:nowrap;
+  }
+  .task .bar{
+    height:2px;margin:7px 0 0 29px;background:rgba(150,170,190,.10);overflow:hidden;
+  }
+  .task .bar i{
+    display:block;height:100%;width:0;
+    background:linear-gradient(90deg, rgba(255,70,85,.6), var(--red), #FF8E97);
+    box-shadow:0 0 8px rgba(255,70,85,.5);
+    transition:width .55s cubic-bezier(.2,.7,.2,1);
+  }
+  .task[data-state="running"] .task-state{color:var(--red)}
+  .task[data-state="running"] .task-state::after{content:"";animation:dots 1s steps(4) infinite}
+  .task[data-state="running"] .bar i{
+    background:linear-gradient(90deg, rgba(255,70,85,.2), var(--red), rgba(255,70,85,.2));
+    background-size:200% 100%;animation:shimmer 1.1s linear infinite;
+  }
+  .task[data-state="done"] .task-state{color:var(--ok)}
+  .task[data-state="done"] .task-state::before{content:"✓ "}
+  .task[data-state="done"] .bar i{background:linear-gradient(90deg, var(--red), #FF8E97);box-shadow:none;opacity:.85}
+  .task[data-state="skip"] .task-state{color:var(--muted)}
+  .task[data-state="skip"] .bar i{width:0!important}
+  @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+  @keyframes shimmer{to{background-position:-200% 0}}
+
+  /* ---------- 控制台 ---------- */
+  .console{
+    flex:0 0 176px;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  }
+  .console-head{
+    flex:0 0 32px;display:flex;align-items:center;gap:9px;padding:0 14px;
+    border-bottom:1px solid var(--line);
+    font-family:var(--mono);font-size:9px;letter-spacing:.20em;color:var(--muted);
+    text-transform:uppercase;background:rgba(255,255,255,.015);
+  }
+  .console-head .live{
+    width:6px;height:6px;border-radius:50%;background:var(--red);
+    box-shadow:0 0 9px var(--red);animation:pulse 1.8s infinite;
+  }
+  .console-head .cx{margin-left:auto;color:rgba(139,152,169,.5);font-size:8.5px}
+  @media (max-height:760px){
+    .console{flex-basis:148px}
+    .task-name small{display:none}
+    .task{padding:3px 0 4px}
+  }
+  .log{
+    flex:1;overflow-y:auto;padding:9px 14px 12px;
+    font-family:var(--mono);font-size:10.5px;line-height:1.72;color:#A9B7C6;
+    scrollbar-width:thin;scrollbar-color:rgba(255,70,85,.35) transparent;
+  }
+  .log::-webkit-scrollbar{width:5px}
+  .log::-webkit-scrollbar-thumb{background:rgba(255,70,85,.30)}
+  .log-line{display:flex;gap:9px;white-space:pre-wrap;word-break:break-word}
+  .log-line .t{color:rgba(139,152,169,.48);flex:0 0 auto}
+  .log-line .tag{
+    flex:0 0 34px;font-size:8.5px;letter-spacing:.1em;text-align:center;align-self:flex-start;
+    margin-top:3px;padding:0 3px;border:1px solid currentColor;line-height:1.35;
+  }
+  .tag.ok{color:var(--ok)}
+  .tag.warn{color:var(--warn)}
+  .tag.err{color:var(--red)}
+  .tag.info{color:#7FB6E0}
+  .log-line .msg{min-width:0}
+  .log-line.hl .msg{color:var(--cream)}
+
+  /* ---------- 底栏 ---------- */
+  .foot{
+    flex:0 0 34px;display:flex;align-items:center;gap:14px;padding:0 20px;
+    border-top:1px solid var(--line);background:rgba(8,12,17,.75);
+    font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:rgba(139,152,169,.72);
+    text-transform:uppercase;
+  }
+  .foot .sep{color:rgba(255,70,85,.55)}
+  .foot .right{margin-left:auto;display:flex;flex-direction:row;align-items:center;gap:14px}
+  .chip{
+    padding:3px 8px;border:1px solid rgba(94,230,168,.3);color:var(--ok);font-size:8.5px;
+    letter-spacing:.18em;background:rgba(94,230,168,.06);
+  }
+  .replay{
+    cursor:pointer;color:rgba(139,152,169,.75);border-bottom:1px dotted rgba(139,152,169,.4);
+    background:none;border-top:none;border-left:none;border-right:none;
+    font-family:var(--mono);font-size:9px;letter-spacing:.14em;padding:0;text-transform:uppercase;
+  }
+  .replay:hover{color:var(--cream)}
+
+  /* ---------- 启动画面 ---------- */
+  .splash{
+    position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(700px 420px at 50% 40%, rgba(255,70,85,.14), transparent 68%),
+      #06090D;
+    transition:opacity .55s ease, visibility .55s;
+  }
+  .splash::before{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+                     linear-gradient(90deg, rgba(255,255,255,.04) 1px,transparent 1px);
+    background-size:60px 60px;
+    -webkit-mask:radial-gradient(circle at 50% 50%, #000 0 30%, transparent 72%);
+            mask:radial-gradient(circle at 50% 50%, #000 0 30%, transparent 72%);
+  }
+  .splash.done{opacity:0;visibility:hidden}
+  .splash-inner{position:relative;text-align:center;width:min(560px,86vw)}
+  .splash-mark{position:relative;width:74px;height:74px;margin:0 auto 34px}
+  .splash-mark i{
+    position:absolute;top:6px;width:15px;height:62px;background:var(--red);
+    transform:skewX(-20deg) scaleY(0);transform-origin:bottom;
+    box-shadow:0 0 26px rgba(255,70,85,.55);
+    animation:barIn .5s cubic-bezier(.2,.9,.2,1) forwards;
+  }
+  .splash-mark i:nth-child(1){left:4px;top:18px;height:44px;opacity:.6;animation-delay:.05s}
+  .splash-mark i:nth-child(2){left:22px;animation-delay:.16s}
+  .splash-mark i:nth-child(3){left:40px;top:18px;height:44px;opacity:.6;animation-delay:.27s}
+  @keyframes barIn{to{transform:skewX(-20deg) scaleY(1)}}
+  .splash h1{
+    font-size:34px;font-weight:600;letter-spacing:.34em;text-indent:.34em;
+    opacity:0;animation:fadeUp .6s ease .38s forwards;
+  }
+  .splash h1 em{font-style:normal;color:var(--red)}
+  .splash p{
+    margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.38em;
+    color:rgba(236,232,225,.55);text-indent:.38em;
+    opacity:0;animation:fadeUp .6s ease .52s forwards;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .splash-bar{
+    position:relative;height:2px;margin:38px auto 12px;width:min(380px,70vw);
+    background:rgba(255,255,255,.08);overflow:hidden;
+  }
+  .splash-bar i{
+    position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--red),#FF9AA3);
+    box-shadow:0 0 14px rgba(255,70,85,.6);animation:load 1.9s cubic-bezier(.3,.6,.3,1) .35s forwards;
+  }
+  @keyframes load{to{width:100%}}
+  .splash-note{
+    display:flex;justify-content:space-between;width:min(380px,70vw);margin:0 auto;
+    font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;color:rgba(139,152,169,.7);
+    text-transform:uppercase;
+  }
+  .splash-note b{font-weight:400;color:rgba(255,70,85,.8)}
+  .splash-corner{
+    position:absolute;width:46px;height:46px;border-color:rgba(255,70,85,.42);border-style:solid;
+  }
+  .splash-corner.tl{top:-40px;left:-40px;border-width:1px 0 0 1px}
+  .splash-corner.tr{top:-40px;right:-40px;border-width:1px 1px 0 0}
+  .splash-corner.bl{bottom:-40px;left:-40px;border-width:0 0 1px 1px}
+  .splash-corner.br{bottom:-40px;right:-40px;border-width:0 1px 1px 0}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:46px;transform:translate(-50%,16px);
+    padding:9px 18px;background:rgba(15,22,31,.96);border:1px solid rgba(255,70,85,.4);
+    color:var(--cream);font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+    opacity:0;pointer-events:none;transition:all .3s;z-index:60;text-transform:uppercase;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:1100px){
+    .main{grid-template-columns:330px 1fr}
+    .brand{min-width:0}
+    .nav a{padding:0 10px}
+    .task-name small{display:none}
+  }
+  @media (max-width:900px){
+    body{overflow:auto;padding:10px}
+    .app{height:auto;min-height:0}
+    .main{grid-template-columns:1fr}
+    .console{flex-basis:200px}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+
+<div class="app" id="app">
+
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><i></i><i></i><i></i></div>
+      <div class="brand-text">
+        <b>VALORANT <em>BOOSTER</em></b>
+        <span>无畏契约 · 系统加速终端</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="#" class="active" data-tab="boost">加速控制</a>
+      <a href="#" data-tab="net">网络诊断</a>
+      <a href="#" data-tab="opt">优化项</a>
+      <a href="#" data-tab="log">日志</a>
+    </nav>
+
+    <div class="top-right">
+      <div class="status-pill" id="statusPill" data-tone="ok">
+        <span class="dot"></span><span id="pillText">系统就绪</span>
+      </div>
+      <div class="icon-btn" title="设置">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- 告警条 -->
+  <div class="alert-bar" id="alertBar">
+    <span class="warn-ico">!</span>
+    <span>检测到 <b>v2rayN</b> 正在运行 — 若开启系统代理 / TUN，游戏流量可能绕路，建议切换为直连模式。</span>
+    <button class="alert-x" id="alertClose">忽略</button>
+  </div>
+
+  <!-- 主体 -->
+  <main class="main">
+
+    <!-- 左侧 -->
+    <section class="panel status-panel">
+      <div class="panel-head">
+        <div>
+          <div class="kicker">System Status</div>
+          <h2>系统状态</h2>
+        </div>
+        <div class="head-meta">SESSION<br><span style="color:#C9D4E0">#0427</span></div>
+      </div>
+
+      <div class="radar-wrap">
+        <div class="radar" id="radar" data-state="ready">
+          <div class="glow"></div>
+          <div class="ring r1"></div>
+          <div class="ring r2"></div>
+          <div class="ring r3"></div>
+          <div class="crosshair"></div>
+          <div class="ticks"></div>
+          <div class="sweep"></div>
+          <div class="core">
+            <div class="label">当前延迟</div>
+            <div class="value"><b id="pingBig">52</b><small>MS</small></div>
+            <div class="sub" id="pingSub">网络稳定</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-line">
+        <span class="bar-accent"></span>
+        <b id="statusText">系统就绪</b>
+        <span id="statusHint">等待启动加速</span>
+        <span class="spacer" id="stateCode">STANDBY</span>
+      </div>
+
+      <button class="cta" id="cta" data-mode="live" data-busy="0">
+        <span class="cta-inner">
+          <span class="cta-title" id="ctaTitle">启动加速</span>
+          <span class="cta-en" id="ctaEn">Engage Boost Sequence</span>
+        </span>
+        <span class="cta-chevrons"><i></i><i></i><i></i></span>
+      </button>
+
+      <div class="meta">
+        <div class="meta-row"><span>电源计划</span><b id="metaPower">平衡</b></div>
+        <div class="meta-row"><span>网络适配器</span><b>Realtek Wi-Fi 6</b></div>
+        <div class="meta-row"><span>游戏进程</span><b id="metaGame">未检测</b></div>
+      </div>
+    </section>
+
+    <!-- 右侧 -->
+    <section class="right">
+
+      <div class="stats">
+        <div class="stat" id="statPingCard">
+          <div class="label"><span>平均延迟</span><i>PING</i></div>
+          <div class="val"><b id="statPing">52</b><small>MS</small></div>
+          <div class="delta dim" id="statPingDelta">直连线路</div>
+        </div>
+        <div class="stat">
+          <div class="label"><span>抖动</span><i>JITTER</i></div>
+          <div class="val"><b id="statJitter">2</b><small>MS</small></div>
+          <div class="delta dim">链路稳定</div>
+        </div>
+        <div class="stat">
+          <div class="label"><span>丢包</span><i>LOSS</i></div>
+          <div class="val"><b id="statLoss">0.0</b><small>%</small></div>
+          <div class="delta dim">无异常</div>
+        </div>
+        <div class="stat">
+          <div class="label"><span>释放内存</span><i>RAM</i></div>
+          <div class="val"><b id="statMem">0.0</b><small>GB</small></div>
+          <div class="delta dim">待清理</div>
+        </div>
+      </div>
+
+      <div class="panel queue">
+        <div class="queue-head">
+          <div class="kicker">Optimization Queue · 优化队列</div>
+          <span class="count" id="queueCount">6 ITEMS</span>
+        </div>
+
+        <div class="tasks" id="tasks">
+          <div class="task" data-key="admin" data-state="idle">
+            <div class="task-top">
+              <span class="num">01</span>
+              <div class="task-name"><b>管理员权限校验</b><small>Elevation</small></div>
+              <span class="task-state">待命</span>
+            </div>
+            <div class="bar"><i></i></div>
+          </div>
+
+          <div class="task" data-key="power" data-state="idle">
+            <div class="task-top">
+              <span class="num">02</span>
+              <div class="task-name"><b>高性能电源计划</b><small>Power Plan</small></div>
+              <span class="task-state">待命</span>
+            </div>
+            <div class="bar"><i></i></div>
+          </div>
+
+          <div class="task" data-key="procs" data-state="idle">
+            <div class="task-top">
+              <span class="num">03</span>
+              <div class="task-name"><b>后台进程清理</b><small>Memory Reclaim</small></div>
+              <span class="task-state">待命</span>
+            </div>
+            <div class="bar"><i></i></div>
+          </div>
+
+          <div class="task" data-key="net" data-state="idle">
+            <div class="task-top">
+              <span class="num">04</span>
+              <div class="task-name"><b>网络协议优化</b><small>UDP / TCP Stack</small></div>
+              <span class="task-state">待命</span>
+            </div>
+            <div class="bar"><i></i></div>
+          </div>
+
+          <div class="task" data-key="vanguard" data-state="idle">
+            <div class="task-top">
+              <span class="num">05</span>
+              <div class="task-name"><b>反作弊兼容检查</b><small>Vanguard Safe</small></div>
+              <span class="task-state">待命</span>
+            </div>
+            <div class="bar"><i></i></div>
+          </div>
+
+          <div class="task" data-key="game" data-state="idle">
+            <div class="task-top">
+              <span class="num">06</span>
+              <div class="task-name"><b>游戏进程接管</b><small>Priority High</small></div>
+              <span class="task-state">待命</span>
+            </div>
+            <div class="bar"><i></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel console">
+        <div class="console-head">
+          <span class="live"></span>
+          <span>Live Log · 实时日志</span>
+          <span class="cx" id="logState">AUTO-SCROLL</span>
+        </div>
+        <div class="log" id="log"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- 底栏 -->
+  <footer class="foot">
+    <span>Valorant Booster <span class="sep">//</span> Safe Mode</span>
+    <span>不注入 <span class="sep">·</span> 不触碰 Vanguard <span class="sep">·</span> UI Concept</span>
+    <div class="right">
+      <button class="replay" id="replaySplash">重播启动动画</button>
+      <span class="chip">UI CONCEPT</span>
+      <span id="clock">--:--:--</span>
+    </div>
+  </footer>
+</div>
+
+<div class="scanlines"></div>
+
+<!-- 启动画面 -->
+<div class="splash" id="splash">
+  <div class="splash-inner">
+    <div class="splash-corner tl"></div>
+    <div class="splash-corner tr"></div>
+    <div class="splash-corner bl"></div>
+    <div class="splash-corner br"></div>
+    <div class="splash-mark"><i></i><i></i><i></i></div>
+    <h1>VALORANT <em>BOOSTER</em></h1>
+    <p>无畏契约 · 系统加速终端</p>
+    <div class="splash-bar"><i></i></div>
+    <div class="splash-note">
+      <span>Initializing system modules</span>
+      <b>v2.0.0</b>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  /* ---------- 时钟 ---------- */
+  function tickClock(){
+    const d = new Date();
+    const p = n => String(n).padStart(2,'0');
+    $('#clock').textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* ---------- 日志 ---------- */
+  const logEl = $('#log');
+  function log(tag, msg, hl){
+    const d = new Date();
+    const p = n => String(n).padStart(2,'0');
+    const line = document.createElement('div');
+    line.className = 'log-line' + (hl ? ' hl' : '');
+    const labels = {ok:'OK', warn:'WARN', err:'ERR', info:'INFO'};
+    line.innerHTML =
+      `<span class="t">${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}</span>` +
+      `<span class="tag ${tag}">${labels[tag] || 'LOG'}</span>` +
+      `<span class="msg"></span>`;
+    line.querySelector('.msg').textContent = msg;
+    logEl.appendChild(line);
+    while (logEl.children.length > 160) logEl.removeChild(logEl.firstChild);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  /* ---------- 延迟 ---------- */
+  let ping = 52;
+  const pingBig = $('#pingBig');
+  const statPing = $('#statPing');
+
+  function setPing(v){
+    ping = v;
+    const n = Math.round(v);
+    pingBig.textContent = n;
+    statPing.textContent = n;
+  }
+  function animatePing(to){
+    const from = ping, t0 = performance.now(), dur = 950;
+    function step(t){
+      const k = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      setPing(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- 界面状态 ---------- */
+  const pill = $('#statusPill');
+  const pillText = $('#pillText');
+  const statusText = $('#statusText');
+  const statusHint = $('#statusHint');
+  const stateCode = $('#stateCode');
+  const radar = $('#radar');
+  const pingSub = $('#pingSub');
+  const cta = $('#cta');
+  const ctaTitle = $('#ctaTitle');
+  const ctaEn = $('#ctaEn');
+  const metaPower = $('#metaPower');
+  const metaGame = $('#metaGame');
+  const statPingDelta = $('#statPingDelta');
+  const statMem = $('#statMem');
+  const statJitter = $('#statJitter');
+  const queueCount = $('#queueCount');
+
+  function setPill(text, tone){
+    pill.dataset.tone = tone;
+    pillText.textContent = text;
+  }
+  function setCTA(title, en, mode, busy){
+    ctaTitle.textContent = title;
+    ctaEn.textContent = en;
+    cta.dataset.mode = mode;
+    cta.dataset.busy = busy ? '1' : '0';
+  }
+  function setTask(key, state, pct){
+    const el = $(`.task[data-key="${key}"]`);
+    if (!el) return;
+    el.dataset.state = state;
+    const stateEl = $('.task-state', el);
+    const bar = $('.bar i', el);
+    const map = {idle:'待命', running:'执行中', done:'完成', skip:'已跳过'};
+    stateEl.textContent = map[state] || '待命';
+    bar.style.width = pct != null ? pct + '%' : (state === 'done' ? '100%' : state === 'running' ? '68%' : '0%');
+  }
+
+  let mode = 'ready';
+  let busy = false;
+
+  /* ---------- 加速流程 ---------- */
+  const steps = [
+    {key:'admin',   tag:'ok',   msg:'管理员权限校验通过 · 以 SYSTEM 级策略运行'},
+    {key:'power',   tag:'ok',   msg:'已创建并切换到高性能电源计划'},
+    {key:'procs',   tag:'ok',   msg:'后台干扰进程已清理 · 释放 1.2 GB 内存'},
+    {key:'net',     tag:'ok',   msg:'协议栈参数已优化 · 低延迟模式启用'},
+    {key:'vanguard',tag:'ok',   msg:'Vanguard 兼容检查通过 · 未进行任何注入'}
+  ];
+
+  async function runBoost(){
+    if (busy) return;
+    busy = true; mode = 'optimizing';
+
+    setCTA('正在优化…', 'Applying System Tweaks', 'live', true);
+    setPill('优化中', 'red');
+    statusText.textContent = '正在应用优化';
+    statusHint.textContent = '请勿关闭窗口…';
+    stateCode.textContent = 'APPLYING';
+    radar.dataset.state = 'ready';
+    pingSub.textContent = '正在优化';
+    queueCount.textContent = '0 / 6';
+
+    log('info', '—— 加速序列启动 ——', true);
+    log('info', '目标进程 VALORANT-Win64-Shipping · 安全模式');
+
+    let n = 0;
+    for (const s of steps){
+      setTask(s.key, 'running');
+      await sleep(480);
+      setTask(s.key, 'done');
+      n++;
+      queueCount.textContent = `${n} / 6`;
+      log(s.tag, s.msg);
+      await sleep(120);
+    }
+
+    /* 等待游戏 */
+    mode = 'waiting';
+    busy = false;
+    setCTA('取消等待', 'Awaiting Game Process', 'waiting', false);
+    setPill('等待游戏', 'amber');
+    statusText.textContent = '等待游戏启动';
+    statusHint.textContent = 'VALORANT-Win64-Shipping';
+    stateCode.textContent = 'STANDBY';
+    radar.dataset.state = 'waiting';
+    pingSub.textContent = '监听中';
+    metaPower.textContent = '高性能';
+    metaPower.className = 'ok';
+    statMem.textContent = '1.2';
+    statMem.nextElementSibling.textContent = 'GB';
+    statPingDelta.textContent = '线路已优化';
+    statPingDelta.classList.remove('dim');
+    const memDelta = statMem.closest('.stat').querySelector('.delta');
+    memDelta.textContent = '已释放';
+    memDelta.classList.remove('dim');
+    memDelta.style.color = 'var(--ok)';
+
+    log('warn', '未检测到游戏进程，持续监听中…', true);
+    log('info', '提示：保持本窗口开启，游戏退出后自动恢复');
+
+    const waited = await waitForGame(4200);
+    if (waited) detectGame();
+  }
+
+  let waitToken = 0;
+  function waitForGame(ms){
+    const token = ++waitToken;
+    return new Promise(resolve => {
+      setTimeout(() => resolve(token === waitToken && mode === 'waiting'), ms);
+    });
+  }
+
+  function detectGame(){
+    mode = 'ingame';
+    setTask('game', 'done');
+    queueCount.textContent = '6 / 6';
+    setPill('已加速', 'red');
+    statusText.textContent = '加速生效 · 游戏中';
+    statusHint.textContent = '延迟优化 38 ms';
+    stateCode.textContent = 'ENGAGED';
+    radar.dataset.state = 'ingame';
+    pingSub.textContent = '加速生效';
+    animatePing(14);
+    statJitter.textContent = '1';
+    statPingDelta.textContent = '较优化前 -38 MS';
+    statPingDelta.classList.remove('dim');
+    metaGame.textContent = '已接管';
+    metaGame.className = 'ok';
+    setCTA('结束加速', 'Restore System', 'live', false);
+
+    log('ok', '检测到 VALORANT-Win64-Shipping · 已设为高优先级', true);
+    log('ok', '游戏会话已接管 · 退出后将自动恢复系统设置');
+    log('info', '持续压制后台弹窗进程 · 检查间隔 30s');
+  }
+
+  async function stopAll(reason){
+    if (busy) return;
+    busy = true; mode = 'restoring';
+    ++waitToken;
+
+    setCTA('正在恢复…', 'Restoring System', 'idle', true);
+    setPill('恢复中', 'amber');
+    statusText.textContent = '正在恢复系统设置';
+    statusHint.textContent = reason;
+    stateCode.textContent = 'RESTORING';
+    log('info', '—— 恢复序列启动 ——', true);
+
+    radar.dataset.state = 'waiting';
+    pingSub.textContent = '恢复中';
+    animatePing(52);
+
+    for (const key of ['game','vanguard','net','procs','power','admin']){
+      setTask(key, 'idle', 0);
+      await sleep(110);
+    }
+
+    queueCount.textContent = '0 / 6';
+    metaPower.textContent = '平衡';
+    metaPower.className = '';
+    metaGame.textContent = '未检测';
+    metaGame.className = '';
+    statMem.textContent = '0.0';
+    const memDelta = statMem.closest('.stat').querySelector('.delta');
+    memDelta.textContent = '待清理';
+    memDelta.classList.add('dim');
+    memDelta.style.color = '';
+    statJitter.textContent = '2';
+    statPingDelta.textContent = '直连线路';
+    statPingDelta.classList.add('dim');
+
+    await sleep(380);
+
+    mode = 'ready'; busy = false;
+    setCTA('启动加速', 'Engage Boost Sequence', 'live', false);
+    setPill('系统就绪', 'ok');
+    statusText.textContent = '系统就绪';
+    statusHint.textContent = '等待启动加速';
+    stateCode.textContent = 'STANDBY';
+    radar.dataset.state = 'ready';
+    pingSub.textContent = '网络稳定';
+
+    log('ok', '系统设置已恢复 · 电源计划：平衡');
+    log('info', '加速会话结束');
+  }
+
+  cta.addEventListener('click', () => {
+    if (busy) return;
+    if (mode === 'ready') runBoost();
+    else if (mode === 'waiting') stopAll('已取消等待');
+    else if (mode === 'ingame') stopAll('游戏会话结束');
+  });
+
+  /* ---------- 空闲延迟抖动 ---------- */
+  setInterval(() => {
+    if (mode === 'ready'){
+      const base = 52;
+      const v = base + (Math.random() * 6 - 3);
+      setPing(v);
+    }
+  }, 2400);
+
+  /* ---------- 导航(演示提示) ---------- */
+  $$('.nav a').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      if (a.classList.contains('active')) return;
+      toast('视觉稿演示 · 当前仅「加速控制」页');
+    });
+  });
+
+  /* ---------- 告警条 ---------- */
+  $('#alertClose').addEventListener('click', () => {
+    $('#alertBar').classList.add('hide');
+  });
+
+  /* ---------- Toast ---------- */
+  let toastTimer;
+  function toast(text){
+    const el = $('#toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  /* ---------- 启动画面 ---------- */
+  const splash = $('#splash');
+  let splashTimer;
+  function playSplash(){
+    splash.classList.remove('done');
+    const mark = $('.splash-mark');
+    const clone = mark.cloneNode(true);
+    mark.parentNode.replaceChild(clone, mark);
+    $('.splash-bar i').style.animation = 'none';
+    void $('.splash-bar i').offsetWidth;
+    $('.splash-bar i').style.animation = '';
+    const h1 = $('.splash h1'), p = $('.splash p');
+    [h1, p].forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+    clearTimeout(splashTimer);
+    splashTimer = setTimeout(() => splash.classList.add('done'), 2350);
+  }
+  playSplash();
+  $('#replaySplash').addEventListener('click', playSplash);
+
+  /* ---------- 初始日志 ---------- */
+  setTimeout(() => {
+    log('info', 'Valorant Booster v2.0.0 · 安全模式已加载');
+    log('ok', '系统自检完成 · 管理员权限可用');
+    log('warn', '检测到 v2rayN 运行中 · 建议游戏时切换直连');
+    log('info', '就绪 · 点击「启动加速」开始');
+  }, 2400);
+
+})();
+</script>
+</body>
+</html>

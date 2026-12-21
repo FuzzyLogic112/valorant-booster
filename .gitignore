@@ -1,0 +1,14 @@
+# Windows / Shortcuts
+*.lnk
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Logs & temporary files
+*.log
+*.tmp
+
+# Editors & OS
+.DS_Store
+.vscode/
+.idea/
