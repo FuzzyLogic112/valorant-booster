@@ -1,0 +1,4 @@
+# Ensure GitHub Linguist accurately reports core script languages
+*.ps1 linguist-detectable=true
+*.bat linguist-detectable=true
+docs/** linguist-documentation

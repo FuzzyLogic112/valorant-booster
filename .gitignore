@@ -4,6 +4,9 @@ Thumbs.db
 ehthumbs.db
 desktop.ini
 
+# Local-only unlinked concept files (keep on disk, do not publish)
+booster-ui-concept.html
+
 # Logs & temporary files
 *.log
 *.tmp
