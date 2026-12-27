@@ -12,15 +12,30 @@ $KillList = @(
   'WeChatAppEx'                                    # 微信小程序/内置浏览器（微信本体保留）
 )
 $Game = 'VALORANT-Win64-Shipping'
-$Balanced = '381b4222-f694-41f0-9685-ff5bb260df2e'
 $HighPerf = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
 
 Write-Host "`n=== 无畏契约加速器 启动 ===" -ForegroundColor Cyan
 
-# 1. 高性能电源计划
-powercfg -duplicatescheme $HighPerf $HighPerf | Out-Null
-powercfg /setactive $HighPerf
-Write-Host "[√] 已切换高性能电源计划"
+function Get-BoosterActiveScheme {
+  $output = powercfg /getactivescheme
+  if ($LASTEXITCODE -eq 0 -and ($output -join ' ') -match '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}') {
+    return $Matches[0]
+  }
+}
+
+$PreviousScheme = Get-BoosterActiveScheme
+$ChangedScheme = $false
+$StoppedServices = @()
+try {
+# 1. 只在能够恢复原方案时切换
+if ($PreviousScheme -and $PreviousScheme -ne $HighPerf) {
+  powercfg /setactive $HighPerf
+  $ChangedScheme = $LASTEXITCODE -eq 0
+  if ($ChangedScheme) { Write-Host "[√] 已切换高性能电源计划" }
+  else { Write-Warning "高性能方案不可用，保留原电源设置。" }
+} elseif (-not $PreviousScheme) {
+  Write-Warning "无法读取当前电源方案，跳过切换。"
+}
 
 # 2. 关闭后台干扰程序
 $freed = 0
@@ -59,8 +74,15 @@ netsh int tcp set global rss=enabled | Out-Null
 if (-not (Get-NetQosPolicy -Name 'Valorant')) { New-NetQosPolicy -Name 'Valorant' -AppPathNameMatchCondition "$Game.exe" -DSCPAction 46 -NetworkProfile All | Out-Null }
 # 暂停抢带宽的后台下载：Windows 更新、传递优化、BITS
 $PausedSvc = 'wuauserv','DoSvc','BITS'
-foreach ($s in $PausedSvc) { Stop-Service $s -Force }
-Write-Host "[√] 网络优化完成（Nagle关闭 / 解除限流 / QoS / 暂停后台下载）"
+foreach ($s in $PausedSvc) {
+  if ((Get-Service -Name $s).Status -eq 'Running') {
+    try {
+      Stop-Service -Name $s -ErrorAction Stop
+      $StoppedServices += $s
+    } catch { Write-Warning "未能暂停服务 $s" }
+  }
+}
+Write-Host "[√] 网络优化完成（Nagle关闭 / 解除限流 / QoS）"
 # 代理提醒
 if (Get-Process -Name v2rayN) { Write-Host "[!] 检测到 v2rayN 正在运行：若开了系统代理/TUN，游戏可能绕路导致高延迟，建议玩时关闭或设为直连" -ForegroundColor Red }
 # 延迟测试
@@ -80,8 +102,20 @@ while (Get-Process -Name $Game) {
   Start-Sleep 30
 }
 
-# 7. 恢复
-powercfg /setactive $Balanced
-foreach ($s in $PausedSvc) { Start-Service $s }
-Write-Host "`n游戏已退出，已恢复平衡电源计划。" -ForegroundColor Cyan
+} finally {
+  # 7. 保留用户中途手动选择的新方案，只恢复本次实际暂停的服务
+  if ($ChangedScheme) {
+    $CurrentScheme = Get-BoosterActiveScheme
+    if ($CurrentScheme -eq $HighPerf) {
+      powercfg /setactive $PreviousScheme
+      if ($LASTEXITCODE -ne 0) { Write-Warning "未能恢复原电源方案 $PreviousScheme" }
+    } elseif (-not $CurrentScheme) {
+      Write-Warning "无法核对当前电源方案，请检查是否需要恢复 $PreviousScheme"
+    }
+  }
+  foreach ($s in $StoppedServices) {
+    try { Start-Service -Name $s -ErrorAction Stop }
+    catch { Write-Warning "未能恢复服务 $s" }
+  }
+}
 Start-Sleep 5
